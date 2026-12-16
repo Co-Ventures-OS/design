@@ -56,6 +56,10 @@ ${ramp("accent")}
   --brand-radius-chip: ${t.radius.chip};
   --brand-radius-pill: ${t.radius.pill};
 
+  /* Motion: one set of easings and durations (see the Motion block below). */
+${Object.entries(t.motion.ease).map(([k, v]) => `  --motion-ease-${k}: ${v};`).join("\n")}
+${Object.entries(t.motion.duration).map(([k, v]) => `  --motion-${k}: ${v};`).join("\n")}
+
   /* ---- 2. Semantic (shadcn vocabulary) ------------------------------------ */
   --background: var(--brand-canvas);
   --foreground: var(--brand-ink);
@@ -190,6 +194,81 @@ ${Object.keys(t.color.accent.value).map((k) => `  --color-accent-${k}: var(--bra
   --radius-4xl: calc(var(--radius) * 2.6);
   --radius-chip: var(--brand-radius-chip);
   --radius-pill: var(--brand-radius-pill);
+
+  /* Motion -> ease-swift, ease-spring, ease-spring-bouncy; animate-pop,
+     animate-halo, animate-rise-in, animate-fade-in, animate-draw */
+${Object.keys(t.motion.ease).map((k) => `  --ease-${k}: var(--motion-ease-${k});`).join("\n")}
+  --animate-pop: cv-pop var(--motion-spring-bouncy) var(--motion-ease-spring-bouncy);
+  --animate-halo: cv-halo 1.8s ease-out infinite;
+  --animate-rise-in: cv-rise-in var(--motion-base) var(--motion-ease-swift);
+  --animate-fade-in: cv-fade-in var(--motion-base) ease-out;
+  --animate-draw: cv-draw var(--motion-slow) ease-out 120ms both;
+}
+
+/* ---- Motion --------------------------------------------------------------- */
+/* Keyframes move with \`transform\`, never the \`scale\` / \`translate\`
+   properties Tailwind's utilities set, so a centred dialog or a scaled icon
+   keeps its own placement while it animates.
+   A pop starts small and springs to rest; set --pop-from for a bigger or
+   smaller start (a badge that grows first uses a value above 1). */
+@keyframes cv-pop {
+  from { transform: scale(var(--pop-from, 0.85)); }
+}
+/* A ring that leaves the element: "this is ready, press me". */
+@keyframes cv-halo {
+  0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--halo, var(--foreground)) 40%, transparent); }
+  70%, 100% { box-shadow: 0 0 0 12px transparent; }
+}
+@keyframes cv-rise-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+}
+@keyframes cv-fade-in {
+  from { opacity: 0; }
+}
+/* A tick that draws itself: on a <path pathLength="1">. */
+@keyframes cv-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* The press: squish on the way down, a soft spring on the way back. Colours
+   keep a short plain fade (a spring on a colour overshoots into a flash).
+   A control that opens a menu does not squish. */
+@utility press {
+  transition:
+    scale var(--motion-spring) var(--motion-ease-spring),
+    translate 180ms var(--motion-ease-swift),
+    box-shadow 180ms var(--motion-ease-swift),
+    background-color 150ms, border-color 150ms, color 150ms, opacity 150ms;
+  &:active:not([aria-haspopup]) {
+    scale: 0.95;
+    transition:
+      scale var(--motion-press) ease-out,
+      translate 180ms var(--motion-ease-swift),
+      box-shadow 180ms var(--motion-ease-swift),
+      background-color 150ms, border-color 150ms, color 150ms, opacity 150ms;
+  }
+}
+/* The hover lift, for the headline buttons only. Pointer devices only: on a
+   touch screen a hover sticks after the tap. */
+@utility lift {
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      translate: 0 -2px;
+      box-shadow: 0 6px 14px color-mix(in oklab, var(--foreground) 20%, transparent);
+    }
+  }
+}
+/* A trailing arrow leans forward on hover. */
+@utility nudge-arrow {
+  & svg.lucide-arrow-right {
+    transition: translate var(--motion-slow) var(--motion-ease-spring);
+  }
+  @media (hover: hover) {
+    &:hover svg.lucide-arrow-right {
+      translate: 4px 0;
+    }
+  }
 }
 
 /* ---- Base ----------------------------------------------------------------- */
@@ -226,6 +305,22 @@ ${Object.keys(t.color.accent.value).map((k) => `  --color-accent-${k}: var(--bra
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;
+  }
+
+  /* Somebody who has asked their computer for less motion gets none of the
+     above: no springs, no pops, no halo. A spinner still turns, because a
+     frozen spinner reads as a hang. */
+  @media (prefers-reduced-motion: reduce) {
+    *:not(.animate-spin),
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-delay: 0s !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      transition-delay: 0s !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 `;

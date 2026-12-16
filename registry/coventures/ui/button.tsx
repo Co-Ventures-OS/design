@@ -7,14 +7,18 @@ import { Slot } from "radix-ui"
 //   default  – solid ink, white text      ("Apply For Funding")
 //   outline  – transparent, thin ink border ("Talk To Us"); hover tints, never inverts
 // The rest are utility variants for dense dashboard chrome.
+// Motion (16th December 2026): every button squishes and springs back
+// (`press`), a trailing arrow leans forward on hover (`nudge-arrow`), and the
+// two headline variants lift on hover (`lift`). All three are utilities in
+// the theme, so the timings live in tokens.json.
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-full border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/30 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center rounded-full border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap press nudge-arrow outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/30 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/85",
+        default: "lift bg-primary text-primary-foreground hover:bg-primary/85",
         outline:
-          "border-foreground/40 bg-transparent text-foreground hover:border-foreground/70 hover:bg-muted aria-expanded:border-foreground/70 aria-expanded:bg-muted",
+          "lift border-foreground/40 bg-transparent text-foreground hover:border-foreground/70 hover:bg-muted aria-expanded:border-foreground/70 aria-expanded:bg-muted",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-neutral-300 aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
         ghost:

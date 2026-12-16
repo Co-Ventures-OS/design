@@ -61,6 +61,39 @@ Rules:
 - To change a colour app-wide, change `tokens.json` in the design repo and
   re-install `@coventures/theme`. Do not patch `coventures.css` locally.
 
+## Motion (web)
+
+Motion is installed with the theme, like colour: the easings and durations
+are in `tokens.json` (`motion`), and the theme turns them into utilities.
+Use those; never write a duration, a cubic-bezier or a keyframe in a
+component.
+
+| Use | For |
+|---|---|
+| `ease-swift` | anything arriving or leaving (never ease-in on the way in) |
+| `ease-spring` | a press releasing, a pill or line sliding |
+| `ease-spring-bouncy` | a rare, earned pop: a tick, a finished step |
+| `animate-pop` | the pop itself; `[--pop-from:0.6]` to start smaller, above 1 to grow first |
+| `animate-draw` | a tick drawing itself, on a `<path pathLength={1} strokeDasharray={1}>` |
+| `animate-halo` | "everything before this is done, press me"; add `hover:[animation-play-state:paused]` |
+| `animate-rise-in`, `animate-fade-in` | a panel or a page's content arriving |
+| `press`, `lift`, `nudge-arrow` | the button's own motion; `Button` already carries them |
+
+Rules:
+
+- How often a thing is seen decides how much it moves. A press, a hover, a
+  row: almost nothing, and under 200ms. A finished step: a pop. Fireworks:
+  three moments in the whole product, fired after the server says yes.
+- One lead effect per moment. If a step pops, its toast does not also bounce.
+- Move with opacity and `transform` only. Keyframes use `transform`, never
+  the `scale` / `translate` properties, so they do not fight a utility that
+  places the element.
+- Nothing animates on page load or on a background refresh: only for
+  something this person just did, or something that just changed.
+- Reduced motion is handled once, in the theme's base layer. Script-driven
+  motion (the Web Animations API, a canvas) must check
+  `prefers-reduced-motion` itself.
+
 ## Decks, mockups, emails, plain HTML
 
 There is no claude.ai design-system artifact; the repo is the only source.
