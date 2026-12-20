@@ -70,6 +70,10 @@ npm run dev              # style guide on :3000
 npm run check            # fails if generated files are stale
 ```
 
-Deploys to Railway on push to `main` via the shared
-`Co-Ventures-OS/.github` Railway workflow (needs a `RAILWAY_TOKEN` repo
-secret scoped to the design project).
+The style guide site is not deployed anywhere yet; the apps install the
+registry straight from this repo on GitHub. The deploy, security review and
+notify workflows were removed on 21st December 2026: this repo is public, and
+a public repo cannot call the shared recipes in the private
+`Co-Ventures-OS/.github` repo, so each had failed on every push since the
+repo was made. To put the site on Railway, add a deploy workflow that carries
+its own steps, and a `RAILWAY_TOKEN` repo secret scoped to the design project.
